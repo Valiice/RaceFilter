@@ -10,7 +10,7 @@ Lalafells, with friends and FC members exempt.
 - Per-rule effects: hide model+nameplate, hide chat, mute audio (voices + footsteps)
 - Per-rule exemptions: friends, free company (exempt = fully restored)
 - Party and alliance members always keep their model and chat visible (no
-  opt-out) — you must be able to see, click-target, and read the people you're
+  opt-out): you must be able to see, click-target, and read the people you're
   grouped with. Muting their audio is still allowed.
 - Model hiding and chat filtering pause in instanced duties; audio muting stays
   active everywhere
@@ -19,8 +19,8 @@ Lalafells, with friends and FC members exempt.
 
 ## Usage
 
-- `/racefilter` — open the config window
-- `/racefilter toggle` — master on/off
+- `/racefilter` - open the config window
+- `/racefilter toggle` - master on/off
 
 ## Build
 

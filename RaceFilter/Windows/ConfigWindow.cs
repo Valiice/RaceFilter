@@ -43,7 +43,7 @@ public class ConfigWindow : Window
         if (DutyGate.IsPaused())
         {
             ImGui.SameLine();
-            ImGui.TextDisabled("(in duty — hide & chat paused, mute active)");
+            ImGui.TextDisabled("(in duty: hide & chat paused, mute active)");
         }
 
         ImGui.Separator();
@@ -115,13 +115,13 @@ public class ConfigWindow : Window
                     "##mute",
                     "Checked: voice lines and footsteps from matching players are SILENCED.\n"
                     + "Unchecked: their audio plays normally.\n"
-                    + "Works everywhere — including duties and on party/alliance members.",
+                    + "Works everywhere, including duties and on party/alliance members.",
                     () => rule.MuteAudio,
                     v => rule.MuteAudio = v);
                 ImGui.TableNextColumn();
                 changed |= Check(
                     "##exfriends",
-                    "Checked: friends are EXEMPT — this rule never applies to them\n"
+                    "Checked: friends are EXEMPT: this rule never applies to them\n"
                     + "(shown, heard, chat visible).\n"
                     + "Unchecked: friends are filtered like anyone else.",
                     () => rule.ExemptFriends,
@@ -129,7 +129,7 @@ public class ConfigWindow : Window
                 ImGui.TableNextColumn();
                 changed |= Check(
                     "##exfc",
-                    "Checked: your Free Company members (same home world) are EXEMPT —\n"
+                    "Checked: your Free Company members (same home world) are EXEMPT:\n"
                     + "this rule never applies to them.\n"
                     + "Unchecked: FC members are filtered like anyone else.",
                     () => rule.ExemptFreeCompany,

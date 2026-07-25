@@ -50,7 +50,7 @@ public static unsafe class CharacterEvaluator
     }
 
     /// <summary>Full evaluation for a character in the object table (used by audio hooks).
-    /// Deliberately NOT gated on DutyGate: audio muting stays active inside duties —
+    /// Deliberately NOT gated on DutyGate: audio muting stays active inside duties;
     /// only model hiding and chat filtering pause there (they'd interfere with content).</summary>
     public static EffectFlags EvaluateNearby(Character* character, Configuration config)
     {

@@ -33,7 +33,7 @@ public sealed class ChatFilter : IDisposable
 
         if (!CharacterEvaluator.HasLocalPlayer())
         {
-            return; // zone-in/login frames: no membership context, so exemptions can't be honored — fail open
+            return; // zone-in/login frames: no membership context, so exemptions can't be honored; fail open
         }
 
         // Sender extraction as in VisibilityPlugin's ChatHandler: emotes carry the
@@ -43,7 +43,7 @@ public sealed class ChatFilter : IDisposable
         if (isEmoteType)
         {
             // When the local player authored the emote ("You hug Lala Bad.") the sender renders
-            // as plain text and the body's first payload is the TARGET, not the sender — those
+            // as plain text and the body's first payload is the TARGET, not the sender; those
             // lines must never be filtered.
             var ownName = CharacterEvaluator.LocalPlayerName();
             if (senderPayload is null && ownName is not null && message.Sender.TextValue.Contains(ownName))

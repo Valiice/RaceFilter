@@ -102,7 +102,7 @@ public class RuleEngineTests
     [Fact]
     public void PartyAndAlliance_OnlyMuteApplies_NoOptOutExists()
     {
-        // Grouped players must stay visible and readable — content depends on
+        // Grouped players must stay visible and readable; content depends on
         // click-targeting and callouts. Only MuteAudio may reach them, and no
         // rule setting can override that.
         var strictRule = LalafellHideAll();
