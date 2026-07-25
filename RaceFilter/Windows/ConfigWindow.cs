@@ -76,22 +76,59 @@ public class ConfigWindow : Window
                     () => rule.Enabled,
                     v => rule.Enabled = v);
 
+                // Both combos hide options that would duplicate another rule's
+                // race+gender target: two identical rules are pointless. A race stays
+                // listed while ANY of its gender slots (Any/Male/Female) is still free;
+                // picking it hops the rule's gender to a free slot if needed.
                 ImGui.TableNextColumn();
                 ImGui.SetNextItemWidth(-1);
                 var raceIndex = rule.Race is null ? 0 : (int)rule.Race;
-                if (ImGui.Combo("##race", ref raceIndex, RaceNames, RaceNames.Length))
+                if (ImGui.BeginCombo("##race", RaceNames[raceIndex]))
                 {
-                    rule.Race = raceIndex == 0 ? null : (Race)raceIndex;
-                    changed = true;
+                    for (var r = 0; r < RaceNames.Length; r++)
+                    {
+                        var candidate = r == 0 ? (Race?)null : (Race)r;
+                        if (candidate != rule.Race && !this.TryFirstFreeGender(i, candidate, rule.Gender, out _))
+                        {
+                            continue;
+                        }
+
+                        if (ImGui.Selectable(RaceNames[r], r == raceIndex))
+                        {
+                            rule.Race = candidate;
+                            if (this.TryFirstFreeGender(i, candidate, rule.Gender, out var freeGender))
+                            {
+                                rule.Gender = freeGender;
+                            }
+
+                            changed = true;
+                        }
+                    }
+
+                    ImGui.EndCombo();
                 }
 
                 ImGui.TableNextColumn();
                 ImGui.SetNextItemWidth(-1);
                 var genderIndex = rule.Gender is null ? 0 : (int)rule.Gender + 1;
-                if (ImGui.Combo("##gender", ref genderIndex, GenderNames, GenderNames.Length))
+                if (ImGui.BeginCombo("##gender", GenderNames[genderIndex]))
                 {
-                    rule.Gender = genderIndex == 0 ? null : (Gender)(genderIndex - 1);
-                    changed = true;
+                    for (var g = 0; g < GenderNames.Length; g++)
+                    {
+                        var candidate = g == 0 ? (Gender?)null : (Gender)(g - 1);
+                        if (candidate != rule.Gender && this.IsTargetTaken(i, rule.Race, candidate))
+                        {
+                            continue;
+                        }
+
+                        if (ImGui.Selectable(GenderNames[g], g == genderIndex))
+                        {
+                            rule.Gender = candidate;
+                            changed = true;
+                        }
+                    }
+
+                    ImGui.EndCombo();
                 }
 
                 ImGui.TableNextColumn();
@@ -154,9 +191,18 @@ public class ConfigWindow : Window
             }
         }
 
-        if (ImGui.Button("Add rule"))
+        var freeTarget = this.FindFreeTarget();
+        if (freeTarget is null)
         {
-            this.config.Rules.Add(new FilterRule { HideModel = true });
+            ImGui.BeginDisabled();
+            ImGui.Button("Add rule");
+            ImGui.EndDisabled();
+            Tooltip("Every race and gender combination already has a rule.");
+        }
+        else if (ImGui.Button("Add rule"))
+        {
+            var (race, gender) = freeTarget.Value;
+            this.config.Rules.Add(new FilterRule { Race = race, Gender = gender, HideModel = true });
             changed = true;
         }
 
@@ -178,6 +224,70 @@ public class ConfigWindow : Window
         {
             this.onConfigChanged();
         }
+    }
+
+    /// <summary>True when another rule already targets this exact race+gender pair.</summary>
+    private bool IsTargetTaken(int ruleIndex, Race? race, Gender? gender)
+    {
+        for (var j = 0; j < this.config.Rules.Count; j++)
+        {
+            if (j == ruleIndex)
+            {
+                continue;
+            }
+
+            var other = this.config.Rules[j];
+            if (other.Race == race && other.Gender == gender)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Finds a free gender slot for a race, preferring the rule's current gender.
+    /// False when all three slots (Any/Male/Female) are taken by other rules.
+    /// </summary>
+    private bool TryFirstFreeGender(int ruleIndex, Race? race, Gender? preferred, out Gender? gender)
+    {
+        if (!this.IsTargetTaken(ruleIndex, race, preferred))
+        {
+            gender = preferred;
+            return true;
+        }
+
+        foreach (var candidate in new Gender?[] { null, Core.Gender.Male, Core.Gender.Female })
+        {
+            if (!this.IsTargetTaken(ruleIndex, race, candidate))
+            {
+                gender = candidate;
+                return true;
+            }
+        }
+
+        gender = null;
+        return false;
+    }
+
+    /// <summary>First race+gender pair no rule targets yet, or null when all are taken.</summary>
+    private (Race?, Gender?)? FindFreeTarget()
+    {
+        for (var r = 0; r < RaceNames.Length; r++)
+        {
+            for (var g = 0; g < GenderNames.Length; g++)
+            {
+                var race = r == 0 ? (Race?)null : (Race)r;
+                var gender = g == 0 ? (Gender?)null : (Gender)(g - 1);
+                if (!this.IsTargetTaken(-1, race, gender))
+                {
+                    return (race, gender);
+                }
+            }
+        }
+
+        return null;
     }
 
     private static bool Check(string label, string tooltip, Func<bool> get, Action<bool> set)
