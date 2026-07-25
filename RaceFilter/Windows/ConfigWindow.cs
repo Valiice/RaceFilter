@@ -1,4 +1,7 @@
+using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Windowing;
 using RaceFilter.Core;
 
@@ -14,6 +17,7 @@ public class ConfigWindow : Window
     private readonly Configuration config;
     private readonly RaceCache cache;
     private readonly Action onConfigChanged;
+    private float kofiButtonWidth;
 
     public ConfigWindow(Configuration config, RaceCache cache, Action onConfigChanged)
         : base("RaceFilter###RaceFilterConfig")
@@ -29,6 +33,8 @@ public class ConfigWindow : Window
 
     public override void Draw()
     {
+        this.DrawKofiButton();
+
         var changed = false;
 
         var enabled = this.config.Enabled;
@@ -224,6 +230,28 @@ public class ConfigWindow : Window
         {
             this.onConfigChanged();
         }
+    }
+
+    private void DrawKofiButton()
+    {
+        var startPos = ImGui.GetCursorPos();
+        if (this.kofiButtonWidth > 0)
+        {
+            ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMax().X - this.kofiButtonWidth);
+        }
+
+        if (ImGuiComponents.IconButtonWithText(
+                FontAwesomeIcon.Coffee,
+                "Support",
+                new Vector4(1.0f, 0.35f, 0.35f, 0.9f),
+                new Vector4(1.0f, 0.25f, 0.25f, 1.0f),
+                new Vector4(1.0f, 0.35f, 0.35f, 0.75f)))
+        {
+            Dalamud.Utility.Util.OpenLink("https://ko-fi.com/valiice");
+        }
+
+        this.kofiButtonWidth = ImGui.GetItemRectSize().X;
+        ImGui.SetCursorPos(startPos);
     }
 
     /// <summary>True when another rule already targets this exact race+gender pair.</summary>
