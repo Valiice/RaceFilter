@@ -13,6 +13,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly Configuration config;
     private readonly RaceCache cache;
     private readonly VisibilityEnforcer enforcer;
+    private readonly ChatFilter chatFilter;
     private readonly WindowSystem windowSystem = new("RaceFilter");
     private readonly ConfigWindow configWindow;
 
@@ -23,6 +24,7 @@ public sealed class Plugin : IDalamudPlugin
         this.config = Configuration.Load(pluginInterface);
         this.cache = new RaceCache(seed: this.config.CachedRaces);
         this.enforcer = new VisibilityEnforcer(this.config, this.cache);
+        this.chatFilter = new ChatFilter(this.config, this.cache);
 
         this.configWindow = new ConfigWindow(this.config, this.OnConfigChanged);
         this.windowSystem.AddWindow(this.configWindow);
@@ -38,6 +40,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        this.chatFilter.Dispose();
         this.enforcer.Dispose();
         Services.CommandManager.RemoveHandler(CommandName);
         Services.PluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
