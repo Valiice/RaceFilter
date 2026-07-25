@@ -38,6 +38,8 @@ public class ConfigWindow : Window
             changed = true;
         }
 
+        Tooltip("Master switch. Unchecked: every rule is off and everyone is shown and heard normally.");
+
         if (DutyGate.IsPaused())
         {
             ImGui.SameLine();
@@ -68,7 +70,11 @@ public class ConfigWindow : Window
                 ImGui.PushID(i);
 
                 ImGui.TableNextColumn();
-                changed |= Check("##on", () => rule.Enabled, v => rule.Enabled = v);
+                changed |= Check(
+                    "##on",
+                    "Checked: this rule is active.\nUnchecked: this rule is ignored.",
+                    () => rule.Enabled,
+                    v => rule.Enabled = v);
 
                 ImGui.TableNextColumn();
                 ImGui.SetNextItemWidth(-1);
@@ -89,15 +95,45 @@ public class ConfigWindow : Window
                 }
 
                 ImGui.TableNextColumn();
-                changed |= Check("##hide", () => rule.HideModel, v => rule.HideModel = v);
+                changed |= Check(
+                    "##hide",
+                    "Checked: matching players' models and nameplates are HIDDEN.\n"
+                    + "Unchecked: models stay visible.\n"
+                    + "Party/alliance members and duties are never affected.",
+                    () => rule.HideModel,
+                    v => rule.HideModel = v);
                 ImGui.TableNextColumn();
-                changed |= Check("##chat", () => rule.HideChat, v => rule.HideChat = v);
+                changed |= Check(
+                    "##chat",
+                    "Checked: chat messages from matching players are BLOCKED.\n"
+                    + "Unchecked: their chat shows normally.\n"
+                    + "Party/alliance members and duties are never affected.",
+                    () => rule.HideChat,
+                    v => rule.HideChat = v);
                 ImGui.TableNextColumn();
-                changed |= Check("##mute", () => rule.MuteAudio, v => rule.MuteAudio = v);
+                changed |= Check(
+                    "##mute",
+                    "Checked: voice lines and footsteps from matching players are SILENCED.\n"
+                    + "Unchecked: their audio plays normally.\n"
+                    + "Works everywhere — including duties and on party/alliance members.",
+                    () => rule.MuteAudio,
+                    v => rule.MuteAudio = v);
                 ImGui.TableNextColumn();
-                changed |= Check("##exfriends", () => rule.ExemptFriends, v => rule.ExemptFriends = v);
+                changed |= Check(
+                    "##exfriends",
+                    "Checked: friends are EXEMPT — this rule never applies to them\n"
+                    + "(shown, heard, chat visible).\n"
+                    + "Unchecked: friends are filtered like anyone else.",
+                    () => rule.ExemptFriends,
+                    v => rule.ExemptFriends = v);
                 ImGui.TableNextColumn();
-                changed |= Check("##exfc", () => rule.ExemptFreeCompany, v => rule.ExemptFreeCompany = v);
+                changed |= Check(
+                    "##exfc",
+                    "Checked: your Free Company members (same home world) are EXEMPT —\n"
+                    + "this rule never applies to them.\n"
+                    + "Unchecked: FC members are filtered like anyone else.",
+                    () => rule.ExemptFreeCompany,
+                    v => rule.ExemptFreeCompany = v);
 
                 ImGui.TableNextColumn();
                 if (ImGui.SmallButton("Delete"))
@@ -136,21 +172,33 @@ public class ConfigWindow : Window
             changed = true;
         }
 
+        Tooltip("Forget all remembered player races. The cache is what lets chat\nfrom far-away (previously seen) players be filtered; it refills as you\nencounter players.");
+
         if (changed)
         {
             this.onConfigChanged();
         }
     }
 
-    private static bool Check(string label, Func<bool> get, Action<bool> set)
+    private static bool Check(string label, string tooltip, Func<bool> get, Action<bool> set)
     {
         var value = get();
-        if (ImGui.Checkbox(label, ref value))
+        var clicked = ImGui.Checkbox(label, ref value);
+        Tooltip(tooltip);
+        if (clicked)
         {
             set(value);
             return true;
         }
 
         return false;
+    }
+
+    private static void Tooltip(string text)
+    {
+        if (ImGui.IsItemHovered())
+        {
+            ImGui.SetTooltip(text);
+        }
     }
 }
