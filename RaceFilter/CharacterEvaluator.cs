@@ -17,6 +17,14 @@ public static unsafe class CharacterEvaluator
         return gameObject == null || gameObject->EntityId == 0xE0000000 ? null : (Character*)gameObject;
     }
 
+    public static bool HasLocalPlayer() => LocalPlayer() != null;
+
+    public static string? LocalPlayerName()
+    {
+        var localPlayer = LocalPlayer();
+        return localPlayer == null ? null : localPlayer->GameObject.NameString;
+    }
+
     public static (byte Race, byte Gender) RaceGender(Character* character) =>
         (character->DrawData.CustomizeData.Data[0], character->DrawData.CustomizeData.Data[1]);
 
@@ -27,9 +35,12 @@ public static unsafe class CharacterEvaluator
         if (character->IsPartyMember) membership |= Membership.Party;
         if (character->IsAllianceMember) membership |= Membership.Alliance;
 
+        // FC tags are only comparable between players of the same home world: a visitor
+        // from another server can carry an identical tag for an unrelated company.
         if (localPlayer != null &&
             localPlayer->FreeCompanyTag[0] != 0 &&
             localPlayer->CurrentWorld == localPlayer->HomeWorld &&
+            character->HomeWorld == localPlayer->HomeWorld &&
             character->FreeCompanyTag.SequenceEqual(localPlayer->FreeCompanyTag))
         {
             membership |= Membership.FreeCompany;

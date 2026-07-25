@@ -31,12 +31,26 @@ public sealed class ChatFilter : IDisposable
             return;
         }
 
+        if (!CharacterEvaluator.HasLocalPlayer())
+        {
+            return; // zone-in/login frames: no membership context, so exemptions can't be honored — fail open
+        }
+
         // Sender extraction as in VisibilityPlugin's ChatHandler: emotes carry the
         // sender inside the message body instead of the sender field.
-        var senderPayload = message.Sender.Payloads.SingleOrDefault(x => x is PlayerPayload) as PlayerPayload;
+        var senderPayload = message.Sender.Payloads.FirstOrDefault(x => x is PlayerPayload) as PlayerPayload;
         var isEmoteType = message.LogKind is XivChatType.CustomEmote or XivChatType.StandardEmote;
         if (isEmoteType)
         {
+            // When the local player authored the emote ("You hug Lala Bad.") the sender renders
+            // as plain text and the body's first payload is the TARGET, not the sender — those
+            // lines must never be filtered.
+            var ownName = CharacterEvaluator.LocalPlayerName();
+            if (senderPayload is null && ownName is not null && message.Sender.TextValue.Contains(ownName))
+            {
+                return;
+            }
+
             senderPayload = message.Message.Payloads.FirstOrDefault(x => x is PlayerPayload) as PlayerPayload ?? senderPayload;
         }
 
@@ -121,6 +135,11 @@ public sealed class ChatFilter : IDisposable
         if (chatType is XivChatType.Alliance)
         {
             membership |= Membership.Alliance;
+        }
+
+        if (chatType is XivChatType.FreeCompany)
+        {
+            membership |= Membership.FreeCompany;
         }
 
         foreach (var member in Services.PartyList)

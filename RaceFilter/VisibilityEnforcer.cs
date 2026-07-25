@@ -2,7 +2,6 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using RaceFilter.Core;
 using ObjectKind = Dalamud.Game.ClientState.Objects.Enums.ObjectKind;
 
@@ -37,15 +36,7 @@ public sealed unsafe class VisibilityEnforcer : IDisposable
     private void OnUpdate(IFramework framework)
     {
         var localPlayer = CharacterEvaluator.LocalPlayer();
-        var namePlateWidget = Services.GameGui.GetAddonByName("NamePlate");
-
-        // Guard set ported from VisibilityPlugin's FrameworkHandler.Update().
-        // GetAddonByName returns the AtkUnitBasePtr wrapper on this Dalamud version, not a raw
-        // pointer/nint, so the null and visibility checks go through its properties instead of
-        // casting to AtkUnitBase* (CS0030: no conversion from AtkUnitBasePtr to AtkUnitBase*).
-        if (namePlateWidget.IsNull ||
-            (!namePlateWidget.IsVisible && !Services.Condition[ConditionFlag.Performing]) ||
-            localPlayer == null)
+        if (localPlayer == null)
         {
             return;
         }
@@ -56,7 +47,29 @@ public sealed unsafe class VisibilityEnforcer : IDisposable
             this.ShowAll();
         }
 
-        var paused = !this.config.Enabled || DutyGate.IsPaused();
+        // The pause check must sit ABOVE the nameplate guard: cutscenes hide the NamePlate
+        // addon, and the cutscene/duty pause has to be able to un-hide players regardless.
+        if (!this.config.Enabled || DutyGate.IsPaused())
+        {
+            if (this.hiddenEntityIds.Count > 0)
+            {
+                this.ShowAll();
+            }
+
+            return;
+        }
+
+        // Guard set ported from VisibilityPlugin's FrameworkHandler.Update().
+        // GetAddonByName returns the AtkUnitBasePtr wrapper on this Dalamud version, not a raw
+        // pointer/nint, so the null and visibility checks go through its properties instead of
+        // casting to AtkUnitBase* (CS0030: no conversion from AtkUnitBasePtr to AtkUnitBase*).
+        var namePlateWidget = Services.GameGui.GetAddonByName("NamePlate");
+        if (namePlateWidget.IsNull ||
+            (!namePlateWidget.IsVisible && !Services.Condition[ConditionFlag.Performing]))
+        {
+            return;
+        }
+
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         this.seenThisFrame.Clear();
 
@@ -76,9 +89,8 @@ public sealed unsafe class VisibilityEnforcer : IDisposable
                 this.cache.Record(gameObject->NameString, character->HomeWorld, race, gender, now);
             }
 
-            var effects = paused
-                ? EffectFlags.None
-                : RuleEngine.Evaluate(race, gender, CharacterEvaluator.GetMembership(character, localPlayer), this.config.Rules);
+            var effects = RuleEngine.Evaluate(
+                race, gender, CharacterEvaluator.GetMembership(character, localPlayer), this.config.Rules);
 
             if (effects.HasFlag(EffectFlags.HideModel))
             {
