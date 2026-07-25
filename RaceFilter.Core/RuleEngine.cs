@@ -22,12 +22,18 @@ public static class RuleEngine
             if (rule.MuteAudio) result |= EffectFlags.MuteAudio;
         }
 
+        // Party and alliance members must always stay visible and readable — hiding
+        // models or chat of grouped players would interfere with content (targeting,
+        // callouts). Muting their audio is the only effect allowed to reach them.
+        if (membership.HasFlag(Membership.Party) || membership.HasFlag(Membership.Alliance))
+        {
+            result &= EffectFlags.MuteAudio;
+        }
+
         return result;
     }
 
     private static bool IsExempt(FilterRule rule, Membership membership) =>
         (rule.ExemptFriends && membership.HasFlag(Membership.Friend)) ||
-        (rule.ExemptParty && membership.HasFlag(Membership.Party)) ||
-        (rule.ExemptAlliance && membership.HasFlag(Membership.Alliance)) ||
         (rule.ExemptFreeCompany && membership.HasFlag(Membership.FreeCompany));
 }

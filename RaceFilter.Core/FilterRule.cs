@@ -47,8 +47,10 @@ public class FilterRule
     public bool HideChat { get; set; }
     public bool MuteAudio { get; set; }
 
+    // Party and alliance members always keep model and chat visible (enforced in
+    // RuleEngine.Evaluate, no per-rule opt-out) — hiding someone you need to
+    // click-target or read callouts from would break content. Only MuteAudio
+    // can apply to grouped players.
     public bool ExemptFriends { get; set; } = true;
-    public bool ExemptParty { get; set; } = true;
-    public bool ExemptAlliance { get; set; } = true;
     public bool ExemptFreeCompany { get; set; } = true;
 }

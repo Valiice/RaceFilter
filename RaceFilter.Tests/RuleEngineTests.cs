@@ -79,23 +79,46 @@ public class RuleEngineTests
     [Fact]
     public void ExemptionIsPerRule_OtherRuleStillApplies()
     {
-        var exemptingRule = LalafellHideAll(); // exempts party by default
+        var exemptingRule = LalafellHideAll(); // exempts friends by default
         var strictRule = new FilterRule
         {
             Race = Race.Lalafell,
             HideModel = true,
-            ExemptParty = false,
+            ExemptFriends = false,
         };
-        var effects = RuleEngine.Evaluate(3, 0, Membership.Party, [exemptingRule, strictRule]);
+        var effects = RuleEngine.Evaluate(3, 0, Membership.Friend, [exemptingRule, strictRule]);
         Assert.Equal(EffectFlags.HideModel, effects);
     }
 
     [Fact]
-    public void AllExemptionFlags_EachProtects()
+    public void ConfigurableExemptionFlags_EachProtects()
     {
-        foreach (var m in new[] { Membership.Friend, Membership.Party, Membership.Alliance, Membership.FreeCompany })
+        foreach (var m in new[] { Membership.Friend, Membership.FreeCompany })
         {
             Assert.Equal(EffectFlags.None, RuleEngine.Evaluate(3, 0, m, [LalafellHideAll()]));
         }
+    }
+
+    [Fact]
+    public void PartyAndAlliance_OnlyMuteApplies_NoOptOutExists()
+    {
+        // Grouped players must stay visible and readable — content depends on
+        // click-targeting and callouts. Only MuteAudio may reach them, and no
+        // rule setting can override that.
+        var strictRule = LalafellHideAll();
+        strictRule.ExemptFriends = false;
+        strictRule.ExemptFreeCompany = false;
+
+        Assert.Equal(EffectFlags.MuteAudio, RuleEngine.Evaluate(3, 0, Membership.Party, [strictRule]));
+        Assert.Equal(EffectFlags.MuteAudio, RuleEngine.Evaluate(3, 0, Membership.Alliance, [strictRule]));
+    }
+
+    [Fact]
+    public void PartyMemberWhoIsAlsoExemptFriend_FullyUntouched()
+    {
+        // Friend exemption (on by default) skips the rule entirely, so a party
+        // member who is also a friend is not even muted.
+        var effects = RuleEngine.Evaluate(3, 0, Membership.Party | Membership.Friend, [LalafellHideAll()]);
+        Assert.Equal(EffectFlags.None, effects);
     }
 }

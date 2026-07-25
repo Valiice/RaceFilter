@@ -41,12 +41,12 @@ public class ConfigWindow : Window
         if (DutyGate.IsPaused())
         {
             ImGui.SameLine();
-            ImGui.TextDisabled("(paused — in duty)");
+            ImGui.TextDisabled("(in duty — hide & chat paused, mute active)");
         }
 
         ImGui.Separator();
 
-        if (ImGui.BeginTable("##rules", 12, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg))
+        if (ImGui.BeginTable("##rules", 10, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg))
         {
             ImGui.TableSetupColumn("On");
             ImGui.TableSetupColumn("Race", ImGuiTableColumnFlags.WidthFixed, 110);
@@ -55,8 +55,6 @@ public class ConfigWindow : Window
             ImGui.TableSetupColumn("Chat");
             ImGui.TableSetupColumn("Mute");
             ImGui.TableSetupColumn("Friends");
-            ImGui.TableSetupColumn("Party");
-            ImGui.TableSetupColumn("Alliance");
             ImGui.TableSetupColumn("FC");
             ImGui.TableSetupColumn("");
             ImGui.TableSetupColumn("");
@@ -99,10 +97,6 @@ public class ConfigWindow : Window
                 ImGui.TableNextColumn();
                 changed |= Check("##exfriends", () => rule.ExemptFriends, v => rule.ExemptFriends = v);
                 ImGui.TableNextColumn();
-                changed |= Check("##exparty", () => rule.ExemptParty, v => rule.ExemptParty = v);
-                ImGui.TableNextColumn();
-                changed |= Check("##exalliance", () => rule.ExemptAlliance, v => rule.ExemptAlliance = v);
-                ImGui.TableNextColumn();
                 changed |= Check("##exfc", () => rule.ExemptFreeCompany, v => rule.ExemptFreeCompany = v);
 
                 ImGui.TableNextColumn();
@@ -129,6 +123,9 @@ public class ConfigWindow : Window
             this.config.Rules.Add(new FilterRule { HideModel = true });
             changed = true;
         }
+
+        ImGui.SameLine();
+        ImGui.TextDisabled("Party and alliance members always stay visible and their chat shown; only Mute applies to them.");
 
         ImGui.Separator();
         ImGui.TextDisabled($"Race cache: {this.cache.Count} players");
