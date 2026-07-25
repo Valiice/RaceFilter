@@ -1,0 +1,10 @@
+{
+  "Name": "RaceFilter",
+  "InternalName": "RaceFilter",
+  "Author": "valen",
+  "Punchline": "Hide and mute players by race and gender.",
+  "Description": "Rule-based filtering: hide models, suppress chat, and mute voices/footsteps of players by race and/or gender. Friends, party, alliance, and FC members are exempt. Pauses automatically in duties.",
+  "ApplicableVersion": "any",
+  "RepoUrl": "",
+  "Tags": ["visibility", "filter", "hide"]
+}

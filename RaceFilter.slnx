@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="RaceFilter.Core/RaceFilter.Core.csproj" />
+  <Project Path="RaceFilter.Tests/RaceFilter.Tests.csproj" />
+  <Project Path="RaceFilter/RaceFilter.csproj" />
+</Solution>
