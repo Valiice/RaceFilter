@@ -12,6 +12,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private readonly Configuration config;
     private readonly RaceCache cache;
+    private readonly VisibilityEnforcer enforcer;
     private readonly WindowSystem windowSystem = new("RaceFilter");
     private readonly ConfigWindow configWindow;
 
@@ -21,6 +22,7 @@ public sealed class Plugin : IDalamudPlugin
 
         this.config = Configuration.Load(pluginInterface);
         this.cache = new RaceCache(seed: this.config.CachedRaces);
+        this.enforcer = new VisibilityEnforcer(this.config, this.cache);
 
         this.configWindow = new ConfigWindow(this.config, this.OnConfigChanged);
         this.windowSystem.AddWindow(this.configWindow);
@@ -36,6 +38,7 @@ public sealed class Plugin : IDalamudPlugin
 
     public void Dispose()
     {
+        this.enforcer.Dispose();
         Services.CommandManager.RemoveHandler(CommandName);
         Services.PluginInterface.UiBuilder.Draw -= this.windowSystem.Draw;
         Services.PluginInterface.UiBuilder.OpenConfigUi -= this.OpenConfig;
@@ -64,6 +67,6 @@ public sealed class Plugin : IDalamudPlugin
     private void OnConfigChanged()
     {
         this.config.Save();
-        // Task 5 extends this to request a visibility refresh.
+        this.enforcer.RequestShowAll();
     }
 }
