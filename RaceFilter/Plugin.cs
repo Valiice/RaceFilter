@@ -28,7 +28,7 @@ public sealed class Plugin : IDalamudPlugin
         this.chatFilter = new ChatFilter(this.config, this.cache);
         this.audioMuter = new AudioMuter(this.config);
 
-        this.configWindow = new ConfigWindow(this.config, this.OnConfigChanged);
+        this.configWindow = new ConfigWindow(this.config, this.cache, this.OnConfigChanged);
         this.windowSystem.AddWindow(this.configWindow);
         pluginInterface.UiBuilder.Draw += this.windowSystem.Draw;
         pluginInterface.UiBuilder.OpenConfigUi += this.OpenConfig;
