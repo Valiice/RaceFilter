@@ -15,7 +15,7 @@ It ships with one default rule: hide, chat-block, and mute all Lalafells, with f
 * **Three independent effects per rule:**
   * **Hide:** removes the model and nameplate
   * **Chat:** blocks their chat messages
-  * **Mute:** silences their voice lines (emotes, battle shouts) and footsteps
+  * **Mute:** silences their voice lines (emotes, battle shouts), footsteps, and ability/animation sound effects
 * **Per-rule exemptions:** Friends and Free Company members (same home world) can be excluded per rule. Exempt players are fully untouched.
 * **Content-safe by design:** grouped players and duties are protected automatically (see the behavior table below).
 * **Far-away chat filtering:** a persistent race cache remembers every player you have seen, so chat from matched players is filtered even when they are out of render range. Never-seen senders always pass through.
@@ -67,7 +67,7 @@ The race cache counter at the bottom shows how many players the plugin has learn
 ## Troubleshooting
 
 * **Someone is not being hidden?** Check they are not in your party/alliance or in a duty with you (both always show models), and that no Friends/FC exemption applies. Race is only known once they have rendered nearby.
-* **Footstep muting stopped after a game patch?** The footstep hook uses a byte signature that can go stale on patches. The plugin keeps working (hide, chat, voice mute) and logs the failure; update the plugin to restore footstep muting.
+* **Part of the audio muting stopped after a game patch?** The footstep and ability-sound hooks use byte signatures and memory offsets that can go stale on patches. Each hook degrades independently: the plugin keeps working (hide, chat, and the surviving mute paths) and logs the failure; update the plugin to restore the rest.
 * **A friend's chat got filtered?** Make sure the rule's **Friends** exemption is checked, and that they are actually on your friend list (friendship is per-character in FFXIV).
 
 ## License & Copyright
