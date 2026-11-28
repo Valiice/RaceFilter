@@ -2,6 +2,7 @@ using System.Numerics;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Components;
+using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using RaceFilter.Core;
 
@@ -14,28 +15,50 @@ public class ConfigWindow : Window
 
     private static readonly string[] GenderNames = ["Any", "Male", "Female"];
 
+    // Same look as RollCall, Clockwork and Smart Expert Delivery.
+    private static readonly Vector4 Background = new(0.08f, 0.09f, 0.12f, 0.95f);
+    private static readonly Vector4 Track = new(1f, 1f, 1f, 0.08f);
+    private static readonly Vector4 Muted = new(0.56f, 0.59f, 0.66f, 1f);
+    private static readonly Vector4 Amber = new(0.98f, 0.69f, 0.28f, 1f);
+    private static readonly Vector4 Green = new(0.42f, 0.83f, 0.56f, 1f);
+
     private readonly Configuration config;
     private readonly RaceCache cache;
     private readonly Action onConfigChanged;
     private float kofiButtonWidth;
 
     public ConfigWindow(Configuration config, RaceCache cache, Action onConfigChanged)
-        : base("RaceFilter###RaceFilterConfig")
+        : base("RaceFilter###RaceFilterConfig", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar)
     {
         this.config = config;
         this.cache = cache;
         this.onConfigChanged = onConfigChanged;
-        this.SizeConstraints = new WindowSizeConstraints
-        {
-            MinimumSize = new System.Numerics.Vector2(760, 220),
-        };
+        this.SizeConstraints = new WindowSizeConstraints { MinimumSize = new Vector2(300, 0), MaximumSize = new Vector2(float.MaxValue) };
+    }
+
+    public override void PreDraw()
+    {
+        var scale = ImGuiHelpers.GlobalScale;
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 10 * scale);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(14, 12) * scale);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, Background);
+    }
+
+    public override void PostDraw()
+    {
+        ImGui.PopStyleColor();
+        ImGui.PopStyleVar(3);
     }
 
     public override void Draw()
     {
-        this.DrawKofiButton();
+        this.DrawHeader();
 
         var changed = false;
+        ImGui.PushStyleColor(ImGuiCol.FrameBg, Track);
+        ImGui.PushStyleColor(ImGuiCol.CheckMark, Amber);
+        ImGui.PushStyleColor(ImGuiCol.TableHeaderBg, Track);
 
         var enabled = this.config.Enabled;
         if (ImGui.Checkbox("Enabled", ref enabled))
@@ -45,16 +68,9 @@ public class ConfigWindow : Window
         }
 
         Tooltip("Master switch. Unchecked: every rule is off and everyone is shown and heard normally.");
+        ImGui.Dummy(new Vector2(0, 4 * ImGuiHelpers.GlobalScale));
 
-        if (DutyGate.IsPaused())
-        {
-            ImGui.SameLine();
-            ImGui.TextDisabled("(in duty: hide & chat paused, mute active)");
-        }
-
-        ImGui.Separator();
-
-        if (ImGui.BeginTable("##rules", 10, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg))
+        if (ImGui.BeginTable("##rules", 10, ImGuiTableFlags.SizingFixedFit))
         {
             ImGui.TableSetupColumn("On");
             ImGui.TableSetupColumn("Race", ImGuiTableColumnFlags.WidthFixed, 110);
@@ -179,7 +195,7 @@ public class ConfigWindow : Window
                     v => rule.ExemptFreeCompany = v);
 
                 ImGui.TableNextColumn();
-                if (ImGui.SmallButton("Delete"))
+                if (HeaderButton(FontAwesomeIcon.Trash.ToIconString(), "Delete this rule"))
                 {
                     removeIndex = i;
                 }
@@ -213,10 +229,10 @@ public class ConfigWindow : Window
         }
 
         ImGui.SameLine();
-        ImGui.TextDisabled("Party and alliance members always stay visible and their chat shown; only Mute applies to them.");
+        ImGui.TextColored(Muted, "Party and alliance members always stay visible and their chat shown; only Mute applies to them.");
 
-        ImGui.Separator();
-        ImGui.TextDisabled($"Race cache: {this.cache.Count} players");
+        ImGui.Dummy(new Vector2(0, 4 * ImGuiHelpers.GlobalScale));
+        ImGui.TextColored(Muted, $"Race cache: {this.cache.Count} players");
         ImGui.SameLine();
         if (ImGui.SmallButton("Clear cache"))
         {
@@ -225,6 +241,7 @@ public class ConfigWindow : Window
         }
 
         Tooltip("Forget all remembered player races. The cache is what lets chat\nfrom far-away (previously seen) players be filtered; it refills as you\nencounter players.");
+        ImGui.PopStyleColor(3);
 
         if (changed)
         {
@@ -232,14 +249,28 @@ public class ConfigWindow : Window
         }
     }
 
-    private void DrawKofiButton()
+    private void DrawHeader()
     {
-        var startPos = ImGui.GetCursorPos();
-        if (this.kofiButtonWidth > 0)
-        {
-            ImGui.SetCursorPosX(ImGui.GetWindowContentRegionMax().X - this.kofiButtonWidth);
-        }
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextColored(Muted, "RACEFILTER");
+        ImGui.SameLine();
+        var (color, text, hint) = !this.config.Enabled
+            ? (Muted, "off", "Every rule is off. Everyone is shown and heard normally.")
+            : DutyGate.IsPaused()
+                ? (Amber, "paused in duty", "Hide and Chat are paused in duties. Mute stays active.")
+                : (Green, "on", "Rules are active.");
+        ImGui.TextColored(color, text);
+        Tooltip(hint);
 
+        // No title bar, so the header buttons are ours.
+        var style = ImGui.GetStyle();
+        var times = FontAwesomeIcon.Times.ToIconString();
+        ImGui.PushFont(UiBuilder.IconFont);
+        var width = this.kofiButtonWidth + ImGui.CalcTextSize(times).X + (style.FramePadding.X * 2) + style.ItemSpacing.X;
+        ImGui.PopFont();
+        ImGui.SameLine(ImGui.GetWindowWidth() - style.WindowPadding.X - width);
+
+        // Same red Support button as PlatePeek. Its width is only known after drawing, so it is right-aligned from the second frame on.
         if (ImGuiComponents.IconButtonWithText(
                 FontAwesomeIcon.Coffee,
                 "Support",
@@ -251,7 +282,24 @@ public class ConfigWindow : Window
         }
 
         this.kofiButtonWidth = ImGui.GetItemRectSize().X;
-        ImGui.SetCursorPos(startPos);
+
+        ImGui.SameLine();
+        if (HeaderButton(times, "Hide. /racefilter brings it back."))
+        {
+            this.IsOpen = false;
+        }
+    }
+
+    private static bool HeaderButton(string icon, string hint)
+    {
+        ImGui.PushFont(UiBuilder.IconFont);
+        ImGui.PushStyleColor(ImGuiCol.Button, Vector4.Zero);
+        ImGui.PushStyleColor(ImGuiCol.Text, Muted);
+        var clicked = ImGui.SmallButton(icon);
+        ImGui.PopStyleColor(2);
+        ImGui.PopFont();
+        Tooltip(hint);
+        return clicked;
     }
 
     /// <summary>True when another rule already targets this exact race+gender pair.</summary>
