@@ -4,6 +4,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/Valiice/RaceFilter?include_prereleases&style=flat-square&color=green)](https://github.com/Valiice/RaceFilter/releases/latest)
 [![GitHub License](https://img.shields.io/github/license/Valiice/RaceFilter?style=flat-square&color=orange)](LICENSE.md)
 [![GitHub Issues](https://img.shields.io/github/issues/Valiice/RaceFilter?style=flat-square)](https://github.com/Valiice/RaceFilter/issues)
+[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/Npjexh3ucX)
 
 **RaceFilter** is a Dalamud plugin for Final Fantasy XIV that hides and mutes players by race and/or gender through a configurable rule list. Each rule targets a race, a gender, or both, and independently controls three effects: hiding the model, blocking chat, and muting audio.
 
