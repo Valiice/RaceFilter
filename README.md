@@ -70,6 +70,12 @@ The race cache counter at the bottom shows how many players the plugin has learn
 * **Part of the audio muting stopped after a game patch?** The footstep and ability-sound hooks use byte signatures and memory offsets that can go stale on patches. Each hook degrades independently: the plugin keeps working (hide, chat, and the surviving mute paths) and logs the failure; update the plugin to restore the rest.
 * **A friend's chat got filtered?** Make sure the rule's **Friends** exemption is checked, and that they are actually on your friend list (friendship is per-character in FFXIV).
 
+## Help and support
+
+Questions, bug reports and ideas are welcome on Discord: [join Vali's Plugins](https://discord.gg/Npjexh3ucX).
+
+The plugin is free and stays free. If you want to say thanks, you can [buy me a coffee on Ko-fi](https://ko-fi.com/valiice). A donation is only a thank-you and buys nothing extra.
+
 ## License & Copyright
 
 Copyright © 2026 Valiice
